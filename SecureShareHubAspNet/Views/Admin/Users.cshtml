@@ -1,0 +1,52 @@
+@model AdminUsersViewModel
+@{
+    ViewData["Title"] = "User Management";
+}
+
+<section class="panel">
+    <h1>User Management</h1>
+    <p>Admins can unlock users after brute-force protection triggers and can assign or remove admin access for other accounts.</p>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Lockout</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var user in Model.Users)
+        {
+            <tr>
+                <td>@user.Username</td>
+                <td>@user.Email</td>
+                <td>@(user.IsAdmin ? "Admin" : "Regular User")</td>
+                <td>@(user.LockoutEndUtc?.LocalDateTime.ToString() ?? "Active")</td>
+                <td>@user.CreatedUtc.LocalDateTime</td>
+                <td>
+                    @if (user.Id == Model.CurrentAdminId)
+                    {
+                        <span>Current admin</span>
+                    }
+                    else
+                    {
+                        <form asp-action="UnlockUser" method="post" style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@user.Id" />
+                            <button type="submit">Unlock</button>
+                        </form>
+                        <form asp-action="ToggleAdmin" method="post" style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@user.Id" />
+                            <button type="submit">@(user.IsAdmin ? "Remove Admin" : "Make Admin")</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</section>

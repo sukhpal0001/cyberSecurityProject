@@ -1,0 +1,7 @@
+.dotnet-home*/
+SecureShareHubAspNet/bin/
+SecureShareHubAspNet/obj/
+SecureShareHubAspNet/App_Data/
+SecureShareHubAspNet/PrivateStorage/
+SecureShareHubAspNet/.env
+SecureShareHubAspNet/.vs/

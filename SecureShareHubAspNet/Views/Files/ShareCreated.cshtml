@@ -1,0 +1,13 @@
+@model ShareLink
+@{
+    ViewData["Title"] = "Share Link Created";
+}
+
+<section class="panel">
+    <h1>Share Link Ready</h1>
+    <p>URL:</p>
+    <p><a href="@ViewBag.ShareUrl">@ViewBag.ShareUrl</a></p>
+    <p>Expires: @Model.ExpiresUtc.LocalDateTime</p>
+    <p>Password protected: @(string.IsNullOrWhiteSpace(Model.PasswordHash) ? "No" : "Yes")</p>
+    <p>Download enabled: @(Model.CanDownload ? "Yes" : "No")</p>
+</section>

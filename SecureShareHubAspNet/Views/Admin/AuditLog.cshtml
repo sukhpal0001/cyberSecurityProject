@@ -1,0 +1,33 @@
+@model IReadOnlyList<AuditLogEntry>
+@{
+    ViewData["Title"] = "Audit Log";
+}
+
+<section class="panel">
+    <h1>Audit Log</h1>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>When</th>
+                <th>User</th>
+                <th>Action</th>
+                <th>IP</th>
+                <th>Target</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var entry in Model)
+        {
+            <tr>
+                <td>@entry.TimestampUtc.LocalDateTime</td>
+                <td>@entry.Username</td>
+                <td>@entry.Action</td>
+                <td>@entry.IpAddress</td>
+                <td>@entry.Target</td>
+                <td>@entry.Details</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</section>

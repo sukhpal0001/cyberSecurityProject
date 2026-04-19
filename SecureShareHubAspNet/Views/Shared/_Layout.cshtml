@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Secure Share Hub</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="shell">
+        <header class="nav-shell">
+            <div>
+                <a class="brand" asp-controller="Home" asp-action="Index">Secure Share Hub</a>
+                <p class="subhead">ASP.NET Core secure file-sharing demo for INFO 8373</p>
+            </div>
+            <nav class="nav-links">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <span class="chip">@User.Identity!.Name @if (User.IsInRole("Admin")) { <text>- admin</text> }</span>
+                    <a asp-controller="Home" asp-action="Index">Dashboard</a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="Admin" asp-action="AuditLog">Audit Log</a>
+                        <a asp-controller="Admin" asp-action="Users">Users</a>
+                    }
+                    <a asp-controller="Account" asp-action="DeleteAccount">Delete Account</a>
+                    <a asp-controller="Account" asp-action="Logout">Logout</a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Register">Register</a>
+                    <a asp-controller="Account" asp-action="Login">Login</a>
+                }
+            </nav>
+        </header>
+
+        @if (TempData["Flash"] is string flash && !string.IsNullOrWhiteSpace(flash))
+        {
+            <div class="flash" data-flash-message="@flash">@flash</div>
+        }
+
+        <main>
+            @RenderBody()
+        </main>
+    </div>
+    <script>
+        (() => {
+            const flash = document.querySelector('[data-flash-message]');
+            if (!flash) {
+                return;
+            }
+
+            const message = flash.getAttribute('data-flash-message');
+            if (message && message.startsWith('Upload rejected:')) {
+                window.alert(message);
+            }
+        })();
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

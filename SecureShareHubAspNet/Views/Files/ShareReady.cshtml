@@ -1,0 +1,19 @@
+@model ShareLink
+@{
+    ViewData["Title"] = "Shared File";
+}
+
+<section class="panel narrow">
+    <h1>Share Link Verified</h1>
+    <p>This token is valid and has not expired.</p>
+    <a class="button-link" asp-action="ViewShared" asp-route-token="@Model.Token">View File</a>
+    @if (Model.CanDownload)
+    {
+        <span> </span>
+        <a class="button-link" asp-action="DownloadShared" asp-route-token="@Model.Token">Download File</a>
+    }
+    else
+    {
+        <p>This link is view-only. Inline viewing is allowed, but download is blocked.</p>
+    }
+</section>

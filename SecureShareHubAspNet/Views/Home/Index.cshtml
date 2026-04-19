@@ -1,0 +1,128 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<section class="hero panel">
+    <div>
+        <h1>Encrypted file sharing, built for the course brief</h1>
+        <p>Uploads are allowlisted, stored outside the web root, and encrypted with AES-GCM before being written to disk. The first registered user becomes the admin for demo purposes.</p>
+    </div>
+    <div class="hero-meta">
+        <div class="chip">Role: @(Model.CurrentUser.IsAdmin ? "Admin" : "Regular User")</div>
+        <div class="chip">Session timeout: 30 min</div>
+        <div class="chip">Cookie auth: HttpOnly</div>
+    </div>
+</section>
+
+<div class="grid">
+    <section class="panel">
+        <h2>Upload File</h2>
+        <form asp-controller="Files" asp-action="Upload" method="post" enctype="multipart/form-data" id="upload-form">
+            @Html.AntiForgeryToken()
+            <label asp-for="Upload.OriginalName"></label>
+            <input asp-for="Upload.OriginalName" />
+            <span asp-validation-for="Upload.OriginalName" class="text-danger"></span>
+
+            <label asp-for="Upload.File">File</label>
+            <input asp-for="Upload.File" type="file" id="upload-file-input" />
+            <span asp-validation-for="Upload.File" class="text-danger"></span>
+
+            <button type="submit">Upload and Encrypt</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>Security Notes</h2>
+        <ul class="plain-list">
+            <li>Allowed: PDF, DOCX, PNG, JPG, TXT</li>
+            <li>Maximum upload size: 10 MB</li>
+            <li>Server-side ownership checks block IDOR</li>
+            <li>Admin users can review the audit trail</li>
+        </ul>
+    </section>
+</div>
+
+<section class="panel">
+    <h2>@(Model.CurrentUser.IsAdmin ? "All Files" : "Your Files")</h2>
+    <form asp-controller="Home" asp-action="Index" method="get" class="search-form">
+        <label for="file-search">Search files</label>
+        <input id="file-search" name="q" value="@Model.SearchQuery" placeholder="Search by file name" />
+        <button type="submit">Search</button>
+    </form>
+    @if (Model.Files.Any())
+    {
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Owner</th>
+                    <th>Type</th>
+                    <th>Size</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var file in Model.Files)
+            {
+                <tr>
+                    <td>@file.OriginalName</td>
+                    <td>@(Model.CurrentUser.IsAdmin ? file.OwnerUserId : Model.CurrentUser.Username)</td>
+                    <td>@file.ContentType</td>
+                    <td>@file.SizeBytes bytes</td>
+                    <td>@file.CreatedUtc.LocalDateTime</td>
+                    <td>
+                        <a asp-controller="Files" asp-action="Download" asp-route-id="@file.Id">Download</a>
+                        <span> | </span>
+                        <a asp-controller="Files" asp-action="Share" asp-route-id="@file.Id">Share</a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p>No files uploaded yet.</p>
+    }
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const form = document.getElementById('upload-form');
+            const fileInput = document.getElementById('upload-file-input');
+            const allowedExtensions = ['.pdf', '.docx', '.png', '.jpg', '.jpeg', '.txt'];
+            const maxUploadBytes = 10 * 1024 * 1024;
+
+            if (!form || !fileInput) {
+                return;
+            }
+
+            form.addEventListener('submit', (event) => {
+                const file = fileInput.files && fileInput.files[0];
+                if (!file) {
+                    return;
+                }
+
+                const fileName = file.name.toLowerCase();
+                const extensionIndex = fileName.lastIndexOf('.');
+                const extension = extensionIndex >= 0 ? fileName.slice(extensionIndex) : '';
+
+                if (!allowedExtensions.includes(extension)) {
+                    event.preventDefault();
+                    window.alert(`Upload rejected: '${extension || 'unknown'}' files are not allowed. Allowed types: ${allowedExtensions.join(', ')}.`);
+                    return;
+                }
+
+                if (file.size > maxUploadBytes) {
+                    event.preventDefault();
+                    const sizeInMb = (file.size / (1024 * 1024)).toFixed(2);
+                    window.alert(`Upload rejected: file size exceeds 10 MB. Selected file size: ${sizeInMb} MB.`);
+                }
+            });
+        })();
+    </script>
+}

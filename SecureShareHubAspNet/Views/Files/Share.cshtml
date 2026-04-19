@@ -1,0 +1,34 @@
+@model ShareFileViewModel
+@{
+    ViewData["Title"] = "Share File";
+}
+
+<section class="panel narrow">
+    <h1>Create Share Link</h1>
+    <p><strong>@Model.FileName</strong></p>
+    <form asp-action="Share" method="post">
+        @Html.AntiForgeryToken()
+        <input asp-for="FileId" type="hidden" />
+        <input asp-for="FileName" type="hidden" />
+
+        <label asp-for="ExpiresInHours"></label>
+        <input asp-for="ExpiresInHours" />
+        <span asp-validation-for="ExpiresInHours" class="text-danger"></span>
+
+        <label asp-for="Password"></label>
+        <input asp-for="Password" type="password" />
+        <span asp-validation-for="Password" class="text-danger"></span>
+
+        <label class="checkbox-row">
+            <input asp-for="CanDownload" />
+            Allow file download
+        </label>
+
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <button type="submit">Generate Secure Link</button>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

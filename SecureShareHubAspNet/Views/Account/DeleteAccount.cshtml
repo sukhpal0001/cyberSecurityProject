@@ -1,0 +1,22 @@
+@model DeleteAccountViewModel
+@{
+    ViewData["Title"] = "Delete Account";
+}
+
+<section class="panel narrow">
+    <h1>Delete My Account</h1>
+    <p>This permanently removes your account, owned files, and active share links. Confirm with your password.</p>
+    <form asp-action="DeleteAccount" method="post">
+        @Html.AntiForgeryToken()
+        <label asp-for="Password"></label>
+        <input asp-for="Password" type="password" />
+        <span asp-validation-for="Password" class="text-danger"></span>
+
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <button type="submit" class="danger">Delete Everything</button>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
